@@ -9,8 +9,8 @@ BINPREFIX 	= ${PREFIX}/bin
 #MPDFLAGS 	= -DMPD
 
 # Comment these if no spotify is available or wanted
-SPOTIFYLIBS = $(shell pkg-config --cflags --libs glib-2.0) $(shell pkg-config --cflags --libs gio-2.0)
-SPOTIFYFLAGS= -DSPOTIFY
+#SPOTIFYLIBS = $(shell pkg-config --cflags --libs glib-2.0) $(shell pkg-config --cflags --libs gio-2.0)
+#SPOTIFYFLAGS= -DSPOTIFY
 
 LIBS 		= -liw -lX11 ${MPDLIBS} ${SPOTIFYLIBS}
 CPPFLAGS 	= ${MPDFLAGS} ${SPOTIFYFLAGS}

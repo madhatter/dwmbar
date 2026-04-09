@@ -40,15 +40,18 @@ char *get_clock(char *buffer) {
 }
 
 char *get_pacman_updates(char *buffer) {
-	char db_path[80];
 	FILE *p_command;
+	p_command = popen("cat /tmp/pacman_updates 2>/dev/null", "r");
 
-	snprintf(db_path, sizeof(db_path), "pacman -Qu --dbpath %s | wc -l 2>&1", PACMAN_DB_PATH);
-	p_command = popen(db_path, "r");
-
-	fscanf(p_command, "%5s", buffer);
+	if (p_command == NULL) {
+		strcpy(buffer, "0");
+		return buffer;
+	}
+	if (fscanf(p_command, "%5s", buffer) == EOF || buffer[0] == '\0')
+		strcpy(buffer, "0");
 
 	pclose(p_command);
+
 	return buffer;
 }
 

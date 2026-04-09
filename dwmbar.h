@@ -2,7 +2,7 @@
 #define DROPBOX_CMD "dropbox-cli"
 #define ETHERNET_DEVICE "eth0"
 #define ETHERNET_STRING "connected"
-#define WIRELESS_DEVICE "wlp3s0"
+#define WIRELESS_DEVICE "wlan0"
 #define OFFLINE_STRING "offline"
 #define BATTERY_NOW "/sys/class/power_supply/BAT0/energy_now"
 #define BATTERY_FULL "/sys/class/power_supply/BAT0/energy_full"
@@ -12,5 +12,5 @@
 #define ENABLE_BATTERY 1
 #define ENABLE_WIRELESS 1
 #define ENABLE_FAN 0
-#define ENABLE_DROPBOX 1
+#define ENABLE_DROPBOX 0
 #define ENABLE_MULTI_BATT 1
