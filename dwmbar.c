@@ -40,13 +40,16 @@ char *get_clock(char *buffer) {
 }
 
 char *get_pacman_updates(char *buffer) {
-	char db_path[80];
 	FILE *p_command;
 
-	snprintf(db_path, sizeof(db_path), "pacman -Qu --dbpath %s | wc -l 2>&1", PACMAN_DB_PATH);
-	p_command = popen(db_path, "r");
+	strcpy(buffer, "0");
+	/* written by cron, see README */
+	p_command = popen("cat " PACMAN_UPDATES_FILE " 2>/dev/null", "r");
+	if (p_command == NULL)
+		return buffer;
 
-	fscanf(p_command, "%5s", buffer);
+	if (fscanf(p_command, "%5s", buffer) != 1)
+		strcpy(buffer, "0");
 
 	pclose(p_command);
 	return buffer;
@@ -105,7 +108,7 @@ char *get_network_status(char *buffer) {
 	else if (ENABLE_WIRELESS && is_up(WIRELESS_DEVICE)) {
 		if (iw_get_basic_config(skfd, WIRELESS_DEVICE, &(wifi_info->b)) > -1) {
 			if (wifi_info->b.has_essid && wifi_info->b.essid_on)
-				sprintf(buffer, wifi_info->b.essid);		
+				sprintf(buffer, "%s", wifi_info->b.essid);
 		}
 	}
 	return buffer;
@@ -137,6 +140,8 @@ char *get_battery_status(char *buffer) {
 		batt_percent = 100;
 
 	if (batt_percent < 16)
+		sprintf(buffer, "\x04%d%%\x01", batt_percent);
+	else if (batt_percent < 21)
 		sprintf(buffer, "\x03%d%%\x01", batt_percent);
 	else
 		sprintf(buffer, " %d%% ", batt_percent);
@@ -187,6 +192,8 @@ char *get_multi_battery_status(char *buffer) {
 		batt_percent = 100;
 
 	if (batt_percent < 16)
+		sprintf(buffer, "\x04%d%%\x01", batt_percent);
+	else if (batt_percent < 21)
 		sprintf(buffer, "\x03%d%%\x01", batt_percent);
 	else
 		sprintf(buffer, " %d%% ", batt_percent);
@@ -317,7 +324,8 @@ int main()
 {
 	Display *dpy;
 	Window rootwin;
-	char status[256], clock[20], pacman[6], network[30], battery[10], fans[15];
+	char status[256], padded[sizeof(status) + sizeof(LPAD) + sizeof(RPAD)];
+	char clock[20], pacman[6], network[64], battery[10], fans[15];
 	int net_cycles = 60;
 	char dropbox[80];
 	int dropbox_cycles = 30;
@@ -404,7 +412,10 @@ int main()
 
 		sprintf(status +strlen(status), ":: %s", clock);
 
-		XStoreName(dpy, rootwin, status);
+		/* final padding left and right */
+		snprintf(padded, sizeof(padded), "%s%s%s", LPAD, status, RPAD);
+
+		XStoreName(dpy, rootwin, padded);
 		XFlush(dpy);
 
 		sleep(1);

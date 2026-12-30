@@ -1,0 +1,3 @@
+#define ETHERNET_DEVICE "enp10s0"
+#define ENABLE_BATTERY 0
+#define ENABLE_MULTI_BATT 0
